@@ -14,15 +14,7 @@ interface QRScannerComponentProps {
 
 type CameraCapability = 'checking' | 'available' | 'unavailable';
 
-/**
- * Feature-detects a usable camera *before* mounting the scanner.
- * `react-qr-barcode-scanner` calls `navigator.mediaDevices.getUserMedia`
- * directly; on a browser/webview where that API doesn't exist at all (older
- * or restricted browsers, non-HTTPS/non-localhost origins, some embedded
- * webviews), it throws synchronously rather than reporting through the
- * component's `onError` prop - so we have to check before rendering it, not
- * just handle its error callback.
- */
+
 const detectCameraCapability = (): CameraCapability => {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     return 'unavailable';
@@ -53,10 +45,7 @@ const QRScannerComponent: React.FC<QRScannerComponentProps> = ({ onClose }) => {
     }
   }, [isNative]);
 
-  /**
-   * Safely extract charger ID (uid) from QR text.
-   * Handles JSON objects with uid/charger_id/id or plain strings.
-   */
+  
   const extractChargerId = (rawText: string): string | null => {
     const trimmed = rawText.trim();
     if (!trimmed) return null;
@@ -69,7 +58,7 @@ const QRScannerComponent: React.FC<QRScannerComponentProps> = ({ onClose }) => {
       }
       return null;
     } catch {
-      // Not JSON – treat the raw string as the charger ID
+      
       return trimmed;
     }
   };
@@ -78,7 +67,7 @@ const QRScannerComponent: React.FC<QRScannerComponentProps> = ({ onClose }) => {
     setLookupLoading(true);
     setScanning(false);
     try {
-      // Uses authedRequest under the hood - handles token injection + refresh.
+      
       const chargerData = await getCharger(chargerId);
 
       const connectors = chargerData.connectors
@@ -130,7 +119,7 @@ const QRScannerComponent: React.FC<QRScannerComponentProps> = ({ onClose }) => {
     await lookupCharger(trimmed);
   };
 
-  /** Native camera scan via the Capacitor plugin - bypasses the web getUserMedia path entirely. */
+
   const startNativeScan = async () => {
     if (nativeScanRef.current) return;
     nativeScanRef.current = true;
@@ -181,13 +170,13 @@ const QRScannerComponent: React.FC<QRScannerComponentProps> = ({ onClose }) => {
         document.body.classList.remove('qr-scanner-active');
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [isNative, manualEntry]);
 
   return (
     <div className={`fixed inset-0 flex items-center justify-center z-50 p-4 animate-fade-in ${isNative ? '' : 'bg-black/50 backdrop-blur-md'}`}>
       <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl w-full max-w-md mx-auto overflow-hidden animate-slide-up sm:animate-scale-in">
-        {/* Header */}
+
         <div className="bg-gradient-to-r from-brand-600 to-brand-500 px-6 py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
             <FaQrcode className="text-white text-2xl" />
@@ -198,7 +187,7 @@ const QRScannerComponent: React.FC<QRScannerComponentProps> = ({ onClose }) => {
           </button>
         </div>
 
-        {/* Content */}
+       
         <div className="p-6">
           {error && (
             <div className="mb-4 bg-red-50 border-l-4 border-red-500 p-3 rounded flex items-start gap-2 animate-slide-up">

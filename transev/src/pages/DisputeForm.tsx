@@ -81,7 +81,7 @@ const DisputeForm: React.FC = () => {
       <div className="w-full max-w-md bg-white bg-opacity-60 backdrop-blur-xl rounded-3xl shadow-2xl p-8 h-[100vh] overflow-y-auto">
         <h2 className="text-4xl font-bold text-center text-brand-800 mb-6">Dispute Form</h2>
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          {/* Customer Name Input */}
+          
           <div>
             <label className="block text-lg font-medium text-gray-700">Customer Name</label>
             <input
@@ -94,7 +94,7 @@ const DisputeForm: React.FC = () => {
             />
           </div>
 
-          {/* Related to EV Dropdown */}
+
           <div>
             <label className="block text-lg font-medium text-gray-700">Related to EV</label>
             <select
@@ -129,7 +129,7 @@ const DisputeForm: React.FC = () => {
                   onChange={e => setWrongCharged(e.target.checked ? 'yes' : 'no')}
                   className="mr-2"
                 />
-                <label className="text-lg font-medium text-gray-700">Wrong charged?</label>
+                <label className="text-lg font-medium text-gray-700">Wrong charged?</label>1
               </div>
               <div className="flex items-center">
                 <input

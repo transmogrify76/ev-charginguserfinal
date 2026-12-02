@@ -9,12 +9,6 @@ interface State {
   failed: boolean;
 }
 
-/**
- * Some getUserMedia failures surface as a synchronous render-time throw
- * rather than through a component's own onError callback, depending on the
- * browser/webview. This boundary catches that so a camera failure degrades
- * to the manual-entry fallback instead of taking down the whole screen.
- */
 class CameraErrorBoundary extends React.Component<Props, State> {
   state: State = { failed: false };
 

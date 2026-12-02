@@ -56,7 +56,6 @@ const formatDate = (value: string): string => {
 const transactionTitle = (tx: CustomerWalletTransaction): string =>
   tx.session_id ? 'EV Charging' : tx.transaction_type === 'CREDIT' ? 'Wallet Recharge' : 'Wallet Debit';
 
-// ---------- Main component ----------
 const TransactionHistory: React.FC = () => {
   const history = useHistory();
 
@@ -76,10 +75,7 @@ const TransactionHistory: React.FC = () => {
 
   const handleAuthFailure = useCallback(
     (err: unknown) => {
-      // Only a genuine, already-confirmed refresh-token failure means the
-      // session is actually dead - authedRequest already tried refreshing
-      // once before this error ever reaches us. Anything else is a normal
-      // fetch failure and should not log the person out.
+      
       if (err instanceof AuthApiError && err.code === 'invalid_refresh_token') {
         clearSession();
         toast.error('Your session has expired. Please log in again.');

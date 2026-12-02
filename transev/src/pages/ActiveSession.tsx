@@ -1,27 +1,3 @@
-// src/pages/ActiveSession.tsx
-//
-// Shows the customer's in-progress charging session(s) using the dedicated
-// live-sessions contract (section 5.5): GET /operations/live-sessions is a
-// full-state SSE stream whose every frame carries the customer's complete
-// current live-session collection - apply it as a full replace, never merge.
-// GET /operations/live-sessions/snapshot is the JSON read/recovery
-// equivalent, used for the initial paint and as a fallback poll if the
-// stream drops. This deliberately does NOT use the generic
-// /operations/events + /operations/realtime/stream feed, which per the
-// handoff is only for durable invalidation/replay, not the state contract
-// for this view.
-//
-// The live collection only ever contains still-open ACTIVE/STOP_PENDING/
-// RECONCILIATION_REQUIRED sessions - a session that completes simply
-// disappears from the next frame. To still show a brief "you're done, here's
-// your receipt" moment, we detect a session dropping out of the live list
-// and fetch its final detail once via GET /charging-sessions/{id}.
-//
-// The first session gets a "hero" treatment (ring gauge, live ticking timer,
-// energy sparkline, live projected cost) since that's the one someone
-// actually watches while charging; any additional sessions are listed
-// compactly below it.
-
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -82,11 +58,7 @@ const connectorLabel = (session: ChargingSessionResponse) => {
 const isDisconnected = (session: ChargingSessionResponse) =>
   session.connection_state === 'DISCONNECTED' || session.connection_state === 'OFFLINE';
 
-/**
- * Cosmetic-only formatting of a raw backend code, never a translation or
- * interpretation. Per handoff v14, stop-reason codes must be shown as-is,
- * not turned into inferred prose without product-owned presentation rules.
- */
+
 const formatRawCode = (v?: string | null) => (v ? v.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : undefined);
 
 const LIMIT_SOURCE_LABEL: Record<string, string> = {
@@ -141,7 +113,7 @@ const ActiveSession: React.FC = () => {
     });
   }, []);
 
-  /** A session that just dropped out of the live collection - fetch its final detail once so the receipt is still visible for a moment. */
+  
   const captureJustCompleted = useCallback(async (sessionId: string) => {
     try {
       const detail = await getChargingSession(sessionId);
@@ -154,7 +126,7 @@ const ActiveSession: React.FC = () => {
   const applySessionsFrame = useCallback(
     (sessions: ChargingSessionResponse[]) => {
       const nextIds = new Set(sessions.map((s) => s.id));
-      // Anything that was live a moment ago and isn't anymore just completed.
+
       for (const id of prevIdsRef.current) {
         if (!nextIds.has(id)) captureJustCompleted(id);
       }
@@ -194,12 +166,11 @@ const ActiveSession: React.FC = () => {
       onClose: () => setStreamConnected(false),
     });
 
-    // Defensive fallback poll in case SSE is unavailable in this environment.
     pollRef.current = window.setInterval(() => {
       if (!streamConnected) loadSnapshot();
     }, FALLBACK_POLL_MS);
 
-    // Drives the live elapsed-time readout independent of data refreshes.
+   
     tickRef.current = window.setInterval(() => setNow(Date.now()), 1000);
 
     return () => {
@@ -207,7 +178,7 @@ const ActiveSession: React.FC = () => {
       if (pollRef.current) window.clearInterval(pollRef.current);
       if (tickRef.current) window.clearInterval(tickRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, []);
 
   const handleStop = async (sessionId: string) => {
@@ -215,7 +186,7 @@ const ActiveSession: React.FC = () => {
     try {
       await stopChargingSession(sessionId, 'User requested stop');
       toast.info('Stop requested. This may take a moment to complete.');
-      // The live stream will reflect STOP_PENDING/removal on its own; no REST refetch needed here.
+      
     } catch (err: any) {
       toast.error(err.message || 'Stop failed');
     } finally {

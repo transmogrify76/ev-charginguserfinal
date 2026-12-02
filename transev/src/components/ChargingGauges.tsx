@@ -56,11 +56,7 @@ export const RingGauge: React.FC<{
   );
 };
 
-/**
- * Lightweight SVG area sparkline for a client-accumulated series (e.g. live
- * energy samples gathered while this screen polls/streams). Not a substitute
- * for real historical telemetry - just a visual sense of "it's climbing".
- */
+
 export const EnergySparkline: React.FC<{ values: number[]; className?: string; height?: number }> = ({
   values,
   className = '',

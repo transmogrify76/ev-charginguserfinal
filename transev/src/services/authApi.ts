@@ -1,11 +1,3 @@
-// src/services/authApi.ts
-//
-// Client for USER_APP_AUTH_ROOT ({API_ORIGIN}/api/v1/app/auth): signup,
-// login, refresh, password recovery/change, session list/revocation, and
-// logout. Everything else (me, profile, hubs, chargers, favorites, price,
-// wallet) lives under USER_APP_ROOT in customerApi.ts - see
-// USERAPP_FE_HANDOFF_3.md section 2.
-
 import { authedRequest, request, USER_APP_AUTH_ROOT } from './http';
 import {
   ChallengeResponse,
@@ -18,9 +10,7 @@ import {
 
 export { refreshSession } from './http';
 
-// ---------------------------------------------------------------------------
-// Signup
-// ---------------------------------------------------------------------------
+
 
 export function startSignup(payload: SignupStartPayload): Promise<ChallengeResponse> {
   return request<ChallengeResponse>(USER_APP_AUTH_ROOT, '/signup', {
@@ -43,9 +33,6 @@ export function resendSignupOtp(challengeId: string): Promise<ChallengeResponse>
   });
 }
 
-// ---------------------------------------------------------------------------
-// Login
-// ---------------------------------------------------------------------------
 
 export function startLogin(email: string, password: string): Promise<ChallengeResponse> {
   return request<ChallengeResponse>(USER_APP_AUTH_ROOT, '/login', {
@@ -67,10 +54,6 @@ export function resendLoginOtp(challengeId: string): Promise<ChallengeResponse> 
     body: JSON.stringify({ challenge_id: challengeId }),
   });
 }
-
-// ---------------------------------------------------------------------------
-// Authenticated session/account management (still under /auth)
-// ---------------------------------------------------------------------------
 
 export function getSessions(): Promise<SessionListResponse> {
   return authedRequest<SessionListResponse>(USER_APP_AUTH_ROOT, '/sessions', { method: 'GET' });
